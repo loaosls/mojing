@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>摸金校尉 - 带薪摸鱼激励器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a1a 100%);
+            color: #ffd700;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 20% 100%, rgba(255, 215, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 100%, rgba(255, 193, 7, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 100%, rgba(255, 165, 0, 0.06) 0%, transparent 50%);
+            z-index: 1;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 30%;
+            background: linear-gradient(to top, rgba(255, 215, 0, 0.05) 0%, transparent 100%);
+            z-index: 2;
+        }
+
+        /* 金色山峰背景 */
+        .mountain {
+            position: absolute;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            z-index: 3;
+        }
+
+        .mountain1 {
+            left: 10%;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-bottom: 200px solid rgba(255, 215, 0, 0.1);
+        }
+
+        .mountain2 {
+            left: 40%;
+            border-left: 120px solid transparent;
+            border-right: 120px solid transparent;
+            border-bottom: 160px solid rgba(255, 193, 7, 0.08);
+        }
+
+        .mountain3 {
+            right: 15%;
+            border-left: 180px solid transparent;
+            border-right: 180px solid transparent;
+            border-bottom: 220px solid rgba(255, 165, 0, 0.06);
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        .title {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 20px #ffd700;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px #ffd700; }
+            to { text-shadow: 0 0 30px #ffd700, 0 0 40px #ffed4e; }
+        }
+
+        .money-display {
+            font-size: 4rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+            font-family: 'Courier New', monospace;
+            transition: all 0.2s ease-in-out; /* 添加平滑过渡效果 */
+            transform: translateZ(0); /* 启用硬件加速 */
+            will-change: contents; /* 优化内容变化性能 */
+        }
+
+        .rate-display {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            color: #cccccc;
+        }
+
+        .status-message {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            color: #ffd700;
+            text-align: center;
+            min-height: 2rem;
+        }
+
+        .settings-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 215, 0, 0.2);
+            border: 2px solid #ffd700;
+            color: #ffd700;
+            padding: 10px 15px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .settings-btn:hover {
+            background: rgba(255, 215, 0, 0.4);
+            transform: rotate(90deg);
+        }
+
+        .settings-btn:active {
+            background: rgba(255, 215, 0, 0.6);
+            transform: rotate(90deg) scale(0.9);
+        }
+
+        .settings-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            border: 2px solid #ffd700;
+            border-radius: 10px;
+            padding: 30px;
+            display: none;
+            z-index: 2000;
+            min-width: 300px;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        }
+
+        .settings-panel h3 {
+            margin-bottom: 20px;
+            text-align: center;
+            color: #ffd700;
+        }
+
+        .settings-panel input,
+        .settings-panel select {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid #ffd700;
+            color: #ffd700;
+            border-radius: 5px;
+            font-family: inherit;
+        }
+
+        .settings-panel select {
+            cursor: pointer;
+        }
+
+        .settings-panel select option {
+            background: #1a1a1a;
+            color: #ffd700;
+        }
+
+        .setting-group {
+            margin-bottom: 15px;
+        }
+
+        .setting-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: #cccccc;
+        }
+
+        .settings-panel button {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            background: #ffd700;
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .settings-panel button:hover {
+            background: #ffed4e;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: #ffd700;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .coin {
+            position: absolute;
+            width: 90px;  /* 原30px的3倍 */
+            height: 90px; /* 原30px的3倍 */
+            background: radial-gradient(circle, #ffd700 0%, #ffed4e 70%);
+            border-radius: 50%;
+            animation: float 3s infinite linear; /* 速度从6s减到3s，更快 */
+            opacity: 0.8;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .bill {
+            position: absolute;
+            width: 120px;  /* 原40px的3倍 */
+            height: 60px;  /* 原20px的3倍 */
+            background: linear-gradient(45deg, #4CAF50 0%, #8BC34A 100%);
+            border-radius: 8px; /* 相应增大圆角 */
+            animation: fall 4s infinite linear; /* 速度从8s减到4s，更快 */
+            opacity: 0.7;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(100vh) rotate(180deg);
+                opacity: 0;
+            }
+        }
+
+        .star {
+            position: absolute;
+            width: 60px;  /* 原20px的3倍 */
+            height: 60px; /* 原20px的3倍 */
+            background: #ffd700;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            animation: starfall 2.5s infinite linear; /* 速度从5s减到2.5s，更快 */
+            opacity: 0.9;
+        }
+
+        @keyframes starfall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg) scale(0.5);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+                transform: scale(1);
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg) scale(0.5);
+                opacity: 0;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .stealth-mode {
+            background: #000080;
+            color: #ffffff;
+        }
+
+        .stealth-title {
+            font-size: 2rem;
+            color: #ffffff;
+            text-shadow: none;
+        }
+
+        .progress-bar {
+            width: 300px;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            width: 0%;
+            animation: progress 10s infinite;
+        }
+
+        @keyframes progress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        .code-display {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            max-width: 500px;
+            text-align: left;
+        }
+
+        .help-text {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            font-size: 0.8rem;
+            color: #666;
+            opacity: 0.7;
+        }
+
+        .error-404 {
+            text-align: center;
+            color: #333;
+            background: #f8f9fa;
+            padding: 60px 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .error-404 h1 {
+            font-size: 8rem;
+            color: #dc3545;
+            margin: 0;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .error-404 h2 {
+            font-size: 2rem;
+            color: #495057;
+            margin: 10px 0 20px 0;
+        }
+
+        .error-404 p {
+            font-size: 1.1rem;
+            color: #6c757d;
+            margin-bottom: 30px;
+        }
+
+        .error-details {
+            text-align: left;
+            background: #e9ecef;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .error-details p {
+            margin: 8px 0;
+            font-size: 1rem;
+            color: #495057;
+        }
+
+        .error-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .error-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s ease;
+        }
+
+        .error-btn:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="mainContainer">
+        <h1 class="title">摸金校尉</h1>
+        <div class="money-display" id="moneyDisplay">¥0.00</div>
+        <div class="rate-display" id="rateDisplay">每秒赚取 ¥0.00</div>
+        <div class="status-message" id="statusMessage">正在稳健摸鱼...</div>
+    </div>
+
+    <!-- 设置按钮 -->
+    <button class="settings-btn" id="settingsBtn">⚙️</button>
+
+    <!-- 设置面板 -->
+    <div class="settings-panel" id="settingsPanel">
+        <button class="close-btn" id="closeSettings">×</button>
+        <h3>摸金设置</h3>
+        
+        <div class="setting-group">
+            <label>月薪</label>
+            <input type="number" id="monthlySalary" placeholder="月薪" value="15000">
+        </div>
+        
+        <div class="setting-group">
+            <label>每月工作天数</label>
+            <input type="number" id="workDays" placeholder="每月工作天数" value="21.75" step="0.01">
+        </div>
+        
+        <div class="setting-group">
+            <label>每日工作时长（小时）</label>
+            <input type="number" id="hoursPerDay" placeholder="每日工作小时" value="8" step="0.5">
+        </div>
+        
+        <div class="setting-group">
+            <label>上班时间</label>
+            <input type="time" id="startTime" value="09:00">
+        </div>
+        
+        <div class="setting-group">
+            <label>下班时间</label>
+            <input type="time" id="endTime" value="18:00">
+        </div>
+        
+        <div class="setting-group">
+            <label>货币单位</label>
+            <select id="currencyUnit">
+                <option value="CNY">人民币 (¥)</option>
+                <option value="USD">美元 ($)</option>
+                <option value="EUR">欧元 (€)</option>
+                <option value="GBP">英镑 (£)</option>
+                <option value="JPY">日元 (¥)</option>
+                <option value="KRW">韩元 (₩)</option>
+            </select>
+        </div>
+        
+        <div class="setting-group">
+            <label>动画主题</label>
+            <select id="animationTheme">
+                <option value="gold">金币主题</option>
+                <option value="money">钞票主题</option>
+                <option value="both">金币+钞票</option>
+                <option value="stars">星星主题</option>
+                <option value="none">无动画</option>
+            </select>
+        </div>
+        
+        <button id="saveSettings">保存设置</button>
+        <button id="resetSettings">重置默认</button>
+    </div>
+
+    <!-- 隐身模式容器 -->
+    <div class="container hidden" id="stealthContainer">
+        <h1 class="stealth-title">系统更新中...</h1>
+        <div class="progress-bar">
+            <div class="progress-fill"></div>
+        </div>
+        <div style="color: #ffffff; text-align: center;">
+            <p>正在安装重要更新...</p>
+            <p id="stealthStatus">请勿关闭计算机</p>
+        </div>
+    </div>
+
+    <!-- 代码编辑器模式 -->
+    <div class="container hidden" id="codeContainer">
+        <h1 class="stealth-title">代码编辑器 - main.js</h1>
+        <div class="code-display">
+            <div>// 企业级应用开发</div>
+            <div>function optimizeBusinessProcess() {</div>
+            <div>&nbsp;&nbsp;const data = fetchAnalytics();</div>
+            <div>&nbsp;&nbsp;return data.map(item => ({</div>
+            <div>&nbsp;&nbsp;&nbsp;&nbsp;...item,</div>
+            <div>&nbsp;&nbsp;&nbsp;&nbsp;efficiency: calculateROI(item)</div>
+            <div>&nbsp;&nbsp;}));</div>
+            <div>}</div>
+            <div>&nbsp;</div>
+            <div>// 实时数据处理</div>
+            <div>setInterval(() => {</div>
+            <div>&nbsp;&nbsp;console.log('处理中...');</div>
+            <div>}, 3000);</div>
+        </div>
+    </div>
+
+    <!-- 404错误页面模式 -->
+    <div class="container hidden" id="error404Container">
+        <div class="error-404">
+            <h1>404</h1>
+            <h2>页面未找到</h2>
+            <p>抱歉，您访问的页面不存在或已被移除</p>
+            <div class="error-details">
+                <p>• 请检查网址是否正确</p>
+                <p>• 返回上一页重新尝试</p>
+                <p>• 联系网站管理员</p>
+            </div>
+            <div class="error-actions">
+                <button onclick="history.back()" class="error-btn">返回上一页</button>
+                <button onclick="location.reload()" class="error-btn">刷新页面</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 帮助文字 -->
+    <div class="help-text">
+        按 ESC 键切换隐身模式 (正常→更新→代码→404) | 点击⚙️设置薪资
+    </div>
+
+    <!-- 金色山峰背景 -->
+    <div class="mountain mountain1"></div>
+    <div class="mountain mountain2"></div>
+    <div class="mountain mountain3"></div>
+
+    <script>
+        class GoldMiner {
+            constructor() {
+                this.startTime = new Date();
+                this.monthlySalary = 15000;
+                this.workDaysPerMonth = 21.75;
+                this.hoursPerDay = 8;
+                this.startWorkTime = "09:00";
+                this.endWorkTime = "18:00";
+                this.salaryPerSecond = this.calculateSalaryPerSecond();
+                this.stealthMode = 0; // 0: 正常, 1: 系统更新, 2: 代码编辑器, 3: 404错误页面
+                this.statusMessages = [
+                    "正在稳健摸鱼...",
+                    "已赚出一杯奶茶！",
+                    "本月饭钱已搞定！",
+                    "你是一位成熟的摸金校尉了",
+                    "摸鱼技术日渐精进...",
+                    "老板正在靠近，保持警惕！",
+                    "每一秒都在创造价值！"
+                ];
+                
+                this.init();
+                this.createAnimations();
+                this.startEarningsUpdate();
+                this.startStatusUpdate();
+            }
+
+            init() {
+                this.loadSettings();
+                this.bindEvents();
+                this.updateRateDisplay();
+            }
+
+            calculateSalaryPerSecond() {
+                const actualWorkingHours = this.calculateActualWorkingHours();
+                const hourlyWage = this.monthlySalary / this.workDaysPerMonth / actualWorkingHours;
+                return hourlyWage / 3600;
+            }
+
+            calculateActualWorkingHours() {
+                // 解析上下班时间
+                const [startHour, startMinute] = this.startWorkTime.split(':').map(Number);
+                const [endHour, endMinute] = this.endWorkTime.split(':').map(Number);
+                
+                // 计算工作时长（小时）
+                let workingHours = endHour - startHour;
+                let workingMinutes = endMinute - startMinute;
+                
+                // 处理分钟差值
+                if (workingMinutes < 0) {
+                    workingHours -= 1;
+                    workingMinutes += 60;
+                }
+                
+                // 转换为小时（包含分钟）
+                const totalHours = workingHours + (workingMinutes / 60);
+                
+                // 确保工作时长为正数，如果跨越午夜则加24小时
+                return totalHours > 0 ? totalHours : totalHours + 24;
+            }
+
+            loadSettings() {
+                const saved = localStorage.getItem('goldMinerSettings');
+                if (saved) {
+                    const settings = JSON.parse(saved);
+                    this.monthlySalary = settings.monthlySalary || 15000;
+                    this.workDaysPerMonth = settings.workDaysPerMonth || 21.75;
+                    this.hoursPerDay = settings.hoursPerDay || 8;
+                    this.startWorkTime = settings.startWorkTime || "09:00";
+                    this.endWorkTime = settings.endWorkTime || "18:00";
+                    this.currencyUnit = settings.currencyUnit || 'CNY';
+                    this.animationTheme = settings.animationTheme || 'gold';
+                    this.salaryPerSecond = this.calculateSalaryPerSecond();
+                    
+                    document.getElementById('monthlySalary').value = this.monthlySalary;
+                    document.getElementById('workDays').value = this.workDaysPerMonth;
+                    document.getElementById('hoursPerDay').value = this.hoursPerDay;
+                    document.getElementById('startTime').value = this.startWorkTime;
+                    document.getElementById('endTime').value = this.endWorkTime;
+                    document.getElementById('currencyUnit').value = this.currencyUnit;
+                    document.getElementById('animationTheme').value = this.animationTheme;
+                    
+                    this.updateCurrencyDisplay();
+                    this.updateAnimationTheme();
+                }
+            }
+
+            saveSettings() {
+                const settings = {
+                    monthlySalary: parseFloat(document.getElementById('monthlySalary').value) || 15000,
+                    workDaysPerMonth: parseFloat(document.getElementById('workDays').value) || 21.75,
+                    hoursPerDay: parseFloat(document.getElementById('hoursPerDay').value) || 8,
+                    startWorkTime: document.getElementById('startTime').value || "09:00",
+                    endWorkTime: document.getElementById('endTime').value || "18:00",
+                    currencyUnit: document.getElementById('currencyUnit').value || 'CNY',
+                    animationTheme: document.getElementById('animationTheme').value || 'gold'
+                };
+                
+                this.monthlySalary = settings.monthlySalary;
+                this.workDaysPerMonth = settings.workDaysPerMonth;
+                this.hoursPerDay = settings.hoursPerDay;
+                this.startWorkTime = settings.startWorkTime;
+                this.endWorkTime = settings.endWorkTime;
+                this.currencyUnit = settings.currencyUnit;
+                this.animationTheme = settings.animationTheme;
+                this.salaryPerSecond = this.calculateSalaryPerSecond();
+                
+                localStorage.setItem('goldMinerSettings', JSON.stringify(settings));
+                this.updateRateDisplay();
+                this.updateCurrencyDisplay();
+                this.updateAnimationTheme();
+                this.hideSettings();
+            }
+
+            bindEvents() {
+                // 确保DOM元素存在后再绑定事件
+                const settingsBtn = document.getElementById('settingsBtn');
+                const closeSettings = document.getElementById('closeSettings');
+                const saveSettings = document.getElementById('saveSettings');
+                const resetSettings = document.getElementById('resetSettings');
+                const settingsPanel = document.getElementById('settingsPanel');
+
+                if (settingsBtn) {
+                    settingsBtn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        this.showSettings();
+                    });
+                }
+
+                if (closeSettings) {
+                    closeSettings.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        this.hideSettings();
+                    });
+                }
+
+                if (saveSettings) {
+                    saveSettings.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        this.saveSettings();
+                    });
+                }
+
+                if (resetSettings) {
+                    resetSettings.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        this.resetSettings();
+                    });
+                }
+                
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        this.toggleStealthMode();
+                    }
+                });
+
+                // 点击设置面板外部关闭
+                if (settingsPanel) {
+                    settingsPanel.addEventListener('click', (e) => {
+                        if (e.target.id === 'settingsPanel') {
+                            this.hideSettings();
+                        }
+                    });
+                }
+
+                // 添加工作时间输入框的事件监听
+                const startTimeInput = document.getElementById('startTime');
+                const endTimeInput = document.getElementById('endTime');
+                
+                if (startTimeInput) {
+                    startTimeInput.addEventListener('change', () => {
+                        this.startWorkTime = startTimeInput.value;
+                        this.salaryPerSecond = this.calculateSalaryPerSecond();
+                        this.updateRateDisplay();
+                    });
+                }
+                
+                if (endTimeInput) {
+                    endTimeInput.addEventListener('change', () => {
+                        this.endWorkTime = endTimeInput.value;
+                        this.salaryPerSecond = this.calculateSalaryPerSecond();
+                        this.updateRateDisplay();
+                    });
+                }
+            }
+
+            showSettings() {
+                console.log('显示设置面板');
+                const panel = document.getElementById('settingsPanel');
+                if (panel) {
+                    panel.style.display = 'block';
+                    console.log('设置面板已显示');
+                } else {
+                    console.error('设置面板元素未找到');
+                }
+            }
+
+            hideSettings() {
+                document.getElementById('settingsPanel').style.display = 'none';
+            }
+
+            resetSettings() {
+                document.getElementById('monthlySalary').value = 15000;
+                document.getElementById('workDays').value = 21.75;
+                document.getElementById('hoursPerDay').value = 8;
+                document.getElementById('startTime').value = "09:00";
+                document.getElementById('endTime').value = "18:00";
+                document.getElementById('currencyUnit').value = 'CNY';
+                document.getElementById('animationTheme').value = 'gold';
+            }
+
+            toggleStealthMode() {
+                this.stealthMode = (this.stealthMode + 1) % 4;
+                
+                const mainContainer = document.getElementById('mainContainer');
+                const stealthContainer = document.getElementById('stealthContainer');
+                const codeContainer = document.getElementById('codeContainer');
+                const error404Container = document.getElementById('error404Container');
+                const body = document.body;
+
+                // 隐藏所有容器
+                mainContainer.classList.add('hidden');
+                stealthContainer.classList.add('hidden');
+                codeContainer.classList.add('hidden');
+                error404Container.classList.add('hidden');
+                body.classList.remove('stealth-mode');
+
+                switch(this.stealthMode) {
+                    case 0:
+                        // 正常模式
+                        mainContainer.classList.remove('hidden');
+                        break;
+                    case 1:
+                        // 系统更新模式
+                        stealthContainer.classList.remove('hidden');
+                        body.classList.add('stealth-mode');
+                        this.updateStealthStatus();
+                        break;
+                    case 2:
+                        // 代码编辑器模式
+                        codeContainer.classList.remove('hidden');
+                        body.classList.add('stealth-mode');
+                        break;
+                    case 3:
+                        // 404错误页面模式
+                        error404Container.classList.remove('hidden');
+                        body.classList.add('stealth-mode');
+                        break;
+                }
+            }
+
+            updateStealthStatus() {
+                const messages = [
+                    "正在下载更新...",
+                    "正在安装组件...",
+                    "正在配置系统...",
+                    "即将完成...",
+                    "重启中..."
+                ];
+                
+                let index = 0;
+                const statusElement = document.getElementById('stealthStatus');
+                
+                const updateMessage = () => {
+                    statusElement.textContent = messages[index];
+                    index = (index + 1) % messages.length;
+                };
+                
+                updateMessage();
+                setInterval(updateMessage, 3000);
+            }
+
+            createAnimations() {
+                // 初始化动画主题
+                this.updateAnimationTheme();
+            }
+
+            createCoin() {
+                const coin = document.createElement('div');
+                coin.className = 'coin';
+                coin.style.left = Math.random() * window.innerWidth + 'px';
+                coin.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                document.body.appendChild(coin);
+
+                setTimeout(() => {
+                    if (coin.parentNode) {
+                        coin.parentNode.removeChild(coin);
+                    }
+                }, 7000);
+            }
+
+            createBill() {
+                const bill = document.createElement('div');
+                bill.className = 'bill';
+                bill.style.left = Math.random() * window.innerWidth + 'px';
+                bill.style.animationDuration = (Math.random() * 4 + 6) + 's';
+                document.body.appendChild(bill);
+
+                setTimeout(() => {
+                    if (bill.parentNode) {
+                        bill.parentNode.removeChild(bill);
+                    }
+                }, 9000);
+            }
+
+            updateEarnings() {
+                const now = new Date();
+                const secondsElapsed = (now - this.startTime) / 1000;
+                const currentEarnings = this.salaryPerSecond * secondsElapsed;
+                const currencySymbol = this.getCurrencySymbol();
+                
+                // 缓存元素引用，避免重复查询
+                if (!this.moneyDisplayElement) {
+                    this.moneyDisplayElement = document.getElementById('moneyDisplay');
+                }
+                
+                // 只在小数点后两位发生变化时才更新，减少不必要的DOM操作
+                const newValue = `${currencySymbol}${currentEarnings.toFixed(2)}`;
+                if (this.lastMoneyDisplayValue !== newValue) {
+                    this.moneyDisplayElement.textContent = newValue;
+                    this.lastMoneyDisplayValue = newValue;
+                }
+            }
+
+            updateRateDisplay() {
+                const currencySymbol = this.getCurrencySymbol();
+                const actualWorkingHours = this.calculateActualWorkingHours();
+                const hourlyWage = this.monthlySalary / this.workDaysPerMonth / actualWorkingHours;
+                
+                document.getElementById('rateDisplay').textContent = 
+                    `每秒赚取 ${currencySymbol}${this.salaryPerSecond.toFixed(4)} | 工作${actualWorkingHours.toFixed(1)}小时/日 | 时薪${currencySymbol}${hourlyWage.toFixed(2)}`;
+            }
+
+            updateCurrencyDisplay() {
+                const currencySymbol = this.getCurrencySymbol();
+                const now = new Date();
+                const secondsElapsed = (now - this.startTime) / 1000;
+                const currentEarnings = this.salaryPerSecond * secondsElapsed;
+                
+                document.getElementById('moneyDisplay').textContent = 
+                    `${currencySymbol}${currentEarnings.toFixed(2)}`;
+            }
+
+            getCurrencySymbol() {
+                const symbols = {
+                    'CNY': '¥',
+                    'USD': '$',
+                    'EUR': '€',
+                    'GBP': '£',
+                    'JPY': '¥',
+                    'KRW': '₩'
+                };
+                return symbols[this.currencyUnit] || '¥';
+            }
+
+            updateAnimationTheme() {
+                // 清除现有的动画元素
+                const existingCoins = document.querySelectorAll('.coin');
+                const existingBills = document.querySelectorAll('.bill');
+                const existingStars = document.querySelectorAll('.star');
+                existingCoins.forEach(coin => coin.remove());
+                existingBills.forEach(bill => bill.remove());
+                existingStars.forEach(star => star.remove());
+
+                // 根据主题调整动画频率和类型
+                this.animationIntervals = this.animationIntervals || [];
+                this.animationIntervals.forEach(interval => clearInterval(interval));
+                this.animationIntervals = [];
+
+                // 设置新的动画 - 提高频率和出现概率
+                if (this.animationTheme === 'gold') {
+                    this.animationIntervals.push(setInterval(() => {
+                        if (this.stealthMode === 0 && Math.random() > 0.3) { // 概率从0.3降到0.3，更容易出现
+                            this.createCoin();
+                        }
+                    }, 300)); // 间隔从1000ms减到300ms，更频繁
+                } else if (this.animationTheme === 'money') {
+                    this.animationIntervals.push(setInterval(() => {
+                        if (this.stealthMode === 0 && Math.random() > 0.2) { // 概率从0.8降到0.2，更容易出现
+                            this.createBill();
+                        }
+                    }, 400)); // 间隔从1500ms减到400ms，更频繁
+                } else if (this.animationTheme === 'both') {
+                    this.animationIntervals.push(setInterval(() => {
+                        if (this.stealthMode === 0 && Math.random() > 0.3) { // 概率从0.7降到0.3，更容易出现
+                            this.createCoin();
+                        }
+                    }, 300)); // 间隔从1000ms减到300ms，更频繁
+                    this.animationIntervals.push(setInterval(() => {
+                        if (this.stealthMode === 0 && Math.random() > 0.2) { // 概率从0.8降到0.2，更容易出现
+                            this.createBill();
+                        }
+                    }, 400)); // 间隔从1500ms减到400ms，更频繁
+                } else if (this.animationTheme === 'stars') {
+                    this.animationIntervals.push(setInterval(() => {
+                        if (this.stealthMode === 0 && Math.random() > 0.1) { // 概率从0.6降到0.1，更容易出现
+                            this.createStar();
+                        }
+                    }, 200)); // 间隔从800ms减到200ms，更频繁
+                } else if (this.animationTheme === 'none') {
+                    // 无动画模式，不创建任何动画
+                }
+            }
+
+            createStar() {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * window.innerWidth + 'px';
+                star.style.animationDuration = (Math.random() * 2 + 3) + 's';
+                document.body.appendChild(star);
+
+                setTimeout(() => {
+                    if (star.parentNode) {
+                        star.parentNode.removeChild(star);
+                    }
+                }, 5000);
+            }
+
+            updateStatusMessage() {
+                const now = new Date();
+                const secondsElapsed = (now - this.startTime) / 1000;
+                const currentEarnings = this.salaryPerSecond * secondsElapsed;
+                
+                let message;
+                if (currentEarnings < 10) {
+                    message = this.statusMessages[0];
+                } else if (currentEarnings < 50) {
+                    message = this.statusMessages[1];
+                } else if (currentEarnings < 200) {
+                    message = this.statusMessages[2];
+                } else if (currentEarnings < 500) {
+                    message = this.statusMessages[3];
+                } else {
+                    message = this.statusMessages[Math.floor(Math.random() * (this.statusMessages.length - 4)) + 4];
+                }
+                
+                document.getElementById('statusMessage').textContent = message;
+            }
+
+            startEarningsUpdate() {
+                // 使用requestAnimationFrame实现平滑动画，避免闪动
+                let lastUpdateTime = 0;
+                const updateInterval = 50; // 每50ms更新一次，平衡流畅度和性能
+                
+                const animate = (currentTime) => {
+                    if (currentTime - lastUpdateTime >= updateInterval) {
+                        this.updateEarnings();
+                        lastUpdateTime = currentTime;
+                    }
+                    requestAnimationFrame(animate);
+                };
+                
+                requestAnimationFrame(animate);
+            }
+
+            startStatusUpdate() {
+                setInterval(() => this.updateStatusMessage(), 5000);
+            }
+        }
+
+        // 页面加载完成后启动应用
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('摸金校尉初始化中...');
+            try {
+                new GoldMiner();
+                console.log('摸金校尉初始化成功！');
+            } catch (error) {
+                console.error('摸金校尉初始化失败:', error);
+            }
+        });
+
+        // 备用初始化方式
+        window.addEventListener('load', () => {
+            if (!window.goldMinerInstance) {
+                console.log('使用备用初始化方式...');
+                window.goldMinerInstance = new GoldMiner();
+            }
+        });
+
+        // 防止页面意外关闭时的提示
+        window.addEventListener('beforeunload', (e) => {
+            e.preventDefault();
+            e.returnValue = '';
+        });
+    </script>
+</body>
+</html>
